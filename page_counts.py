@@ -20,10 +20,13 @@ from __future__ import annotations
 
 from urllib.parse import urlparse
 
+from large_pdf import MAX_LARGE_URL_BYTES
+
 # Kept equal to coverage_gate.IMAGE_ONLY_CHARS_PER_PAGE (soapbox-marketplace); see the docstring.
 IMAGE_ONLY_CHARS_PER_PAGE = 100
-# The same cap upstream's own fetch applies to pdf_url.
-MAX_PDF_BYTES = 50 * 1024 * 1024
+# Counts render nothing and run no layout analysis, so a drawing set over upstream's 50 MB is counted whole (FLT-985:
+# a 154 MB, 196-page architectural set was refused here, and its page count is what a page-range read needs).
+MAX_PDF_BYTES = MAX_LARGE_URL_BYTES
 FETCH_TIMEOUT_S = 60.0
 
 TOOL_NAME = "count_pdf_page_chars"

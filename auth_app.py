@@ -27,6 +27,7 @@ from bounded_extract import (
     run_tools_in_threads,
 )
 from bill_series import register_bill_series
+from large_pdf import allow_large_for_named_pages, install as install_large_pdf
 from page_counts import register_page_counts
 from strict_tool_arguments import strict_tool_arguments
 
@@ -72,13 +73,18 @@ run_tools_in_threads(mcp)
 try:
     import pymupdf4llm
     from pdf_chart_parser import document
+    from pdf_chart_parser import io_utils
     from pdf_chart_parser import server as upstream_server
 except ImportError:  # the unit tests stub the upstream and do not install the PyMuPDF stack
-    pymupdf4llm = document = upstream_server = None
+    pymupdf4llm = document = io_utils = upstream_server = None
 if pymupdf4llm is not None:
     # server.py imported extract_pdf_document as _extract_pdf_document and looks it up at call time.
-    upstream_server._extract_pdf_document = bound_page_images(upstream_server._extract_pdf_document)
+    # The large-file wrapper is inside bound_page_images, so it sees the pages a page-image call is cut to (FLT-985).
+    upstream_server._extract_pdf_document = bound_page_images(
+        allow_large_for_named_pages(upstream_server._extract_pdf_document))
     pymupdf4llm.to_markdown = disclose_ocr(bound_to_markdown(pymupdf4llm.to_markdown))
+    # A call naming its pages fetches a file over upstream's 50 MB (large_pdf.py).
+    install_large_pdf(io_utils)
     # document.py imported these two by name, so they are patched where it looks them up. The
     # Dockerfile asserts all three patches are in place, so a no-op cannot ship.
     document.doc_needs_ocr = record_selected_pages(document.doc_needs_ocr)
