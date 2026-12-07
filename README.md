@@ -24,6 +24,10 @@ It is published automatically. Do not send changes here; they would be overwritt
 - `page_counts.py` is Soapbox's addition: registered by `auth_app.py`, it adds the
   `count_pdf_page_chars` tool, which returns each page's extracted character count and an
   image-only flag, and never the document's text.
+- `bill_series.py` is Soapbox's addition: registered by `auth_app.py`, it adds the
+  `extract_bill_account_series` tool, which reads one account's billing period, usage and
+  current charges from labelled fields on utility bills (OCR'd where scanned), and returns
+  figures and page numbers, never page text.
 - `Dockerfile`, `requirements.in`, `requirements.lock`, `requirements.txt`,
   `pytest.ini`, `.dockerignore` and `tests/` are the build and tests of the deployed
   image. The Dockerfile fetches upstream at the same commit as `upstream/`.
