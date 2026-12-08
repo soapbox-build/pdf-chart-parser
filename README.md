@@ -28,6 +28,12 @@ It is published automatically. Do not send changes here; they would be overwritt
   `extract_bill_account_series` tool, which reads one account's billing period, usage and
   current charges from labelled fields on utility bills (OCR'd where scanned), and returns
   figures and page numbers, never page text.
+- `large_pdf.py` is Soapbox's modification: applied by `auth_app.py`, it replaces the URL
+  fetch so that a call naming at most 10 pages, and `count_pdf_page_chars`, read a file up
+  to 300 MB; every other call keeps the 50 MB cap.
+- `region_render.py` is Soapbox's addition: registered by `auth_app.py`, it adds the
+  `render_pdf_region` tool, which renders one region of one page, a bbox in PDF points,
+  as a PNG at up to 400 dpi.
 - `Dockerfile`, `requirements.in`, `requirements.lock`, `requirements.txt`,
   `pytest.ini`, `.dockerignore` and `tests/` are the build and tests of the deployed
   image. The Dockerfile fetches upstream at the same commit as `upstream/`.

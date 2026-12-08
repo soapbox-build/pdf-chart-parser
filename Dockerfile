@@ -34,7 +34,7 @@ RUN python -c "from pdf_chart_parser.server import mcp; mcp.streamable_http_app(
     && gs --version && qpdf --version && tesseract --version
 
 WORKDIR /app
-COPY auth_app.py strict_tool_arguments.py bounded_extract.py page_counts.py bill_series.py large_pdf.py /app/
+COPY auth_app.py strict_tool_arguments.py bounded_extract.py page_counts.py bill_series.py large_pdf.py region_render.py /app/
 
 # And that the wrapper, on the real upstream, leaves every tool refusing an undeclared
 # argument. The token is a throwaway for the import only; the service's comes from its env.
@@ -53,6 +53,10 @@ RUN MCP_AUTH_TOKEN=build-time-import-check-not-a-secret-000 python -c "import au
 # large_pdf.py (FLT-985) replaced the URL fetch upstream's load_pdf_bytes looks up, and the cap it reads defaults to
 # upstream's 50 MB outside a call that names its pages.
 RUN MCP_AUTH_TOKEN=build-time-import-check-not-a-secret-000 python -c "import auth_app, large_pdf; from pdf_chart_parser import io_utils; assert io_utils._load_from_url.__module__ == 'large_pdf', io_utils._load_from_url; assert large_pdf.url_cap() == io_utils._MAX_URL_BYTES == large_pdf.SMALL_URL_BYTES"
+
+# render_pdf_region (region_render.py, FLT-985) is registered on the real upstream app, and the real PyMuPDF renders the
+# bottom-right 4 by 2 inches of a 36 by 24 inch sheet carrying 6 pt text at 300 dpi as 1200 by 600 pixels, ink included.
+RUN MCP_AUTH_TOKEN=build-time-import-check-not-a-secret-000 python -c "import auth_app, pymupdf, region_render; names = [t.name for t in auth_app.mcp._tool_manager.list_tools()]; assert 'render_pdf_region' in names, names; d = pymupdf.open(); p = d.new_page(width=2592, height=1728); p.insert_text((2320, 1620), 'STALL 1 2 3 4 5', fontsize=6); clip, dpi, notes = region_render.plan_region(tuple(p.rect), [2304, 1584, 2592, 1728], 300); pix = p.get_pixmap(clip=clip, dpi=dpi); assert (pix.width, pix.height) == (1200, 600), (pix.width, pix.height); assert min(pix.samples) < 128, 'no ink in the region'"
 
 RUN useradd --system --uid 10001 --no-create-home app
 USER 10001

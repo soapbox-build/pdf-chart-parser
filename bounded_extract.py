@@ -212,7 +212,9 @@ MAX_RENDER_DPI = int(os.environ.get("PDF_MAX_RENDER_DPI", "200"))
 
 # count_pdf_page_chars is not here: it returns counts, renders nothing and runs no layout analysis.
 # extract_bill_account_series is (FLT-841): it OCRs scanned pages, which is what ran the instance out of memory.
-SERIALIZED_TOOLS = frozenset({"extract_pdf_document", "extract_usage_chart", "extract_bill_account_series"})
+# render_pdf_region is (FLT-985): it renders a pixmap of up to 16 million pixels.
+SERIALIZED_TOOLS = frozenset({"extract_pdf_document", "extract_usage_chart", "extract_bill_account_series",
+                              "render_pdf_region"})
 
 _extraction_slots = threading.BoundedSemaphore(MAX_CONCURRENT_EXTRACTIONS)
 

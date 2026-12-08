@@ -29,6 +29,7 @@ from bounded_extract import (
 from bill_series import register_bill_series
 from large_pdf import allow_large_for_named_pages, install as install_large_pdf
 from page_counts import register_page_counts
+from region_render import register_region_render
 from strict_tool_arguments import strict_tool_arguments
 
 SOURCE_URL = "https://github.com/soapbox-build/pdf-chart-parser"
@@ -60,6 +61,9 @@ register_page_counts(mcp)
 # Soapbox's own tool: one account's bill series from labelled fields, OCR'd where scanned, figures
 # and page numbers only (bill_series.py, FLT-841). Registered before the wrappers for the same reason.
 register_bill_series(mcp)
+# Soapbox's own tool: one region of one page as a PNG at up to 400 dpi, for a schedule a whole-page image shows too
+# small (region_render.py, FLT-985). Registered before the wrappers for the same reason.
+register_region_render(mcp)
 
 # Upstream registers its tools on the mcp 1.29 SDK's FastMCP, which silently drops an
 # argument no signature declares. Refuse it by name instead (see strict_tool_arguments.py);
