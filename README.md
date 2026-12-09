@@ -34,9 +34,10 @@ It is published automatically. Do not send changes here; they would be overwritt
 - `region_render.py` is Soapbox's addition: registered by `auth_app.py`, it adds the
   `render_pdf_region` tool, which renders one region of one page, a bbox in PDF points,
   as a PNG at up to 400 dpi.
-- `Dockerfile`, `requirements.in`, `requirements.lock`, `requirements.txt`,
-  `pytest.ini`, `.dockerignore` and `tests/` are the build and tests of the deployed
-  image. The Dockerfile fetches upstream at the same commit as `upstream/`.
+- `Dockerfile`, `requirements.in`, `requirements.lock`, `requirements.txt` and
+  `.dockerignore` are the build of the deployed image. The Dockerfile fetches upstream at
+  the same commit as `upstream/`. Soapbox's own tests of the wrapper are not part of the
+  program the image runs, which ships no tests, so they are not included.
 
 Soapbox's modifications are licensed under the same terms, AGPL-3.0-or-later; see
 `LICENSE`.
